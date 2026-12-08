@@ -1,0 +1,29 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: shortner-postgres
+    environment:
+      POSTGRES_DB: shortner
+      POSTGRES_USER: url
+      POSTGRES_PASSWORD: shortner
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - url_shortner
+
+  redis:
+    image: redis:7
+    container_name: shortner-redis
+    command: [ "redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru" ]
+    ports:
+      - "6380:6379"
+    networks:
+      - url_shortner
+
+volumes:
+  pgdata:
+
+networks:
+  url_shortner:
