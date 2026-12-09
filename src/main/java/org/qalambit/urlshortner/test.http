@@ -24,3 +24,38 @@ Authorization: Bearer {{token}}
 ### Who am I
 GET http://localhost:8081/api/me
 Authorization: Bearer {{ token}}
+
+
+### Url to short Code gen
+POST http://localhost:8081/api/url
+Content-Type: application/json
+Authorization: Bearer {{ token}}
+
+{
+  "url": "https://www.youtube.com/watch?v=GCdwKhTtNNw&list=RDh3EJICKwITw&index=8"
+}
+
+> {% client.global.set("shortCode", response.body.shortCode); %}
+
+
+
+### Url -> code get
+POST http://localhost:8081/api/url/link/code
+Content-Type: application/json
+Authorization: Bearer {{ token}}
+
+{
+  "url": "https://www.youtube.com/watch?v=GCdwKhTtNNw&list=RDh3EJICKwITw&index=8"
+}
+> {% client.global.set("shortCode", response.body.shortCode); %}
+
+### New code for old one
+PUT http://localhost:8081/api/links/{{shortCode}}/regenerate
+Authorization: Bearer {{ token}}
+
+> {% client.global.set("shortCode", response.body.shortCode); %}
+
+
+### Delete Code
+DELETE http://localhost:8081/api/link/{{shortCode}}
+
