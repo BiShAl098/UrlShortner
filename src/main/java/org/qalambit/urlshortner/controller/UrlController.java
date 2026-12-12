@@ -4,6 +4,10 @@ import lombok.RequiredArgsConstructor;
 import org.qalambit.urlshortner.dto.UrlCodeResponseDto;
 import org.qalambit.urlshortner.dto.UrlRequestDto;
 import org.qalambit.urlshortner.service.UrlService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -40,6 +44,14 @@ public class UrlController {
     {
          urlService.delete(Long.valueOf(jwt.getSubject()), code);
     }
+
+@GetMapping("/links")
+public Page<UrlCodeResponseDto> myLinks(
+        @AuthenticationPrincipal Jwt jwt,
+        @RequestParam(required = false) String host,
+        @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+    return urlService.listMine(Long.valueOf(jwt.getSubject()), host, pageable);
+}
 
 
 }

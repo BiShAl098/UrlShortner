@@ -1,6 +1,6 @@
 package org.qalambit.urlshortner.service;
 
-import jakarta.transaction.Transactional;
+//import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.qalambit.urlshortner.dto.UrlCodeResponseDto;
 import org.qalambit.urlshortner.dto.UserResponse;
@@ -10,9 +10,14 @@ import org.qalambit.urlshortner.helper.ShortCodeGenerator;
 import org.qalambit.urlshortner.repository.UrlRepository;
 import org.qalambit.urlshortner.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.net.URI;
@@ -41,7 +46,7 @@ public class UrlService {
         url.setOwner(user);
         url.setRealUrl(clean);
         url.setShortCode(uniqueCode());
-
+        url.setHost(extractHost(clean));
         try {
             Urls saved = urlRepository.saveAndFlush(url);
            return urlToUrlCodeResponse(saved);
@@ -57,6 +62,7 @@ public class UrlService {
                 baseUrl+ "/" +url.getShortCode());
     }
 
+    @Transactional
     public UrlCodeResponseDto getShortLink(Long userId, String link) {
         String clean = link.trim();
         validateUrl(clean);
@@ -67,7 +73,7 @@ public class UrlService {
         return urlToUrlCodeResponse(url);
     }
 
-
+    @CacheEvict(value = "redirects", key = "#code")
     @Transactional
     public void delete(Long userId, String code) {
         Urls url = urlRepository.findByShortCodeAndOwnerId(code, userId)
@@ -75,7 +81,38 @@ public class UrlService {
         urlRepository.delete(url);
     }
 
+    @Transactional(readOnly = true)
+    @Cacheable(value = "redirects", key= "#code")
+    public String resolve(String code) {
+        return urlRepository.findByShortCode(code)
+                .map(Urls::getRealUrl)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Link not found"));
+    }
 
+//    @Transactional(readOnly = true)
+//    public Page<UrlCodeResponseDto> listMine(Long userId, Pageable pageable) {
+//        return urlRepository.findByOwnerId(userId, pageable)
+//                .map(u -> new UrlCodeResponseDto(
+//                        u.getRealUrl(),
+//                        u.getShortCode(),
+//                        baseUrl + "/" + u.getShortCode()));
+//    }
+
+    @Transactional(readOnly = true)
+    public Page<UrlCodeResponseDto> listMine(Long userId, String host, Pageable pageable) {
+        Page<Urls> page = (host == null || host.isBlank())
+                ? urlRepository.findByOwnerId(userId, pageable)
+                : urlRepository.searchByHost(userId, host.trim(), pageable);
+        return page.map(this::urlToUrlCodeResponse);
+    }
+
+
+
+
+    private String extractHost(String raw) {
+        String host = URI.create(raw).getHost().toLowerCase();
+        return host.startsWith("www.") ? host.substring(4) : host;
+    }
 
     private void validateUrl(String raw) {
         try {
@@ -90,6 +127,7 @@ public class UrlService {
         }
     }
 
+    @CacheEvict(value = "redirects", key = "#oldCode")
     @Transactional
     public UrlCodeResponseDto regenerate(Long userId, String oldCode) {
         Urls url = urlRepository.findByShortCodeAndOwnerId(oldCode, userId)

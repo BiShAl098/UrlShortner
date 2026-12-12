@@ -35,9 +35,25 @@ Authorization: Bearer {{ token}}
   "url": "https://www.youtube.com/watch?v=GCdwKhTtNNw&list=RDh3EJICKwITw&index=8"
 }
 
-> {% client.global.set("shortCode", response.body.shortCode); %}
+> {%
+    client.global.set("shortCode", response.body.shortCode);
+    client.global.set("shortUrl", response.body.shortUrl);
 
+%}
 
+### Url to short Code gen
+POST http://localhost:8081/api/url
+Content-Type: application/json
+Authorization: Bearer {{ token}}
+
+{
+  "url": "https://docs-cybersec.thalesgroup.com/bundle/on-premises-knowledgebase-reference-guide/page/abnormally_long_url.htm"
+}
+
+> {%
+    client.global.set("shortCode", response.body.shortCode);
+    client.global.set("shortUrl", response.body.shortUrl);
+%}
 
 ### Url -> code get
 POST http://localhost:8081/api/url/link/code
@@ -47,15 +63,33 @@ Authorization: Bearer {{ token}}
 {
   "url": "https://www.youtube.com/watch?v=GCdwKhTtNNw&list=RDh3EJICKwITw&index=8"
 }
-> {% client.global.set("shortCode", response.body.shortCode); %}
-
+> {%
+    client.global.set("shortCode", response.body.shortCode);
+    client.global.set("shortUrl", response.body.shortUrl);
+%}
 ### New code for old one
 PUT http://localhost:8081/api/links/{{shortCode}}/regenerate
 Authorization: Bearer {{ token}}
 
-> {% client.global.set("shortCode", response.body.shortCode); %}
-
+> {%
+    client.global.set("shortCode", response.body.shortCode);
+    client.global.set("shortUrl", response.body.shortUrl);
+%}
 
 ### Delete Code
-DELETE http://localhost:8081/api/link/{{shortCode}}
 
+DELETE http://localhost:8081/api/link/{{shortCode}}
+Authorization: Bearer {{ token}}
+
+###
+# curl -i http://localhost:8081/aB3xK9
+GET {{shortUrl}}
+
+### My links
+GET http://localhost:8081/api/links?host=you&page=0&size=5
+Authorization: Bearer {{token}}
+
+
+### Oldest first
+GET http://localhost:8081/api/links?sort=id,asc
+Authorization: Bearer {{token}}
