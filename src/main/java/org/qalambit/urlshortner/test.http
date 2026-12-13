@@ -27,12 +27,12 @@ Authorization: Bearer {{ token}}
 
 
 ### Url to short Code gen
-POST http://localhost:8081/api/url
+POST http://localhost:8081/api/links
 Content-Type: application/json
 Authorization: Bearer {{ token}}
 
 {
-  "url": "https://www.youtube.com/watch?v=GCdwKhTtNNw&list=RDh3EJICKwITw&index=8"
+  "url": "https://www.youtube.com/watch?v=GCdwKhTtliDh3EJICKwITw&index=8"
 }
 
 > {%
@@ -42,7 +42,7 @@ Authorization: Bearer {{ token}}
 %}
 
 ### Url to short Code gen
-POST http://localhost:8081/api/url
+POST http://localhost:8081/api/links
 Content-Type: application/json
 Authorization: Bearer {{ token}}
 

@@ -22,7 +22,7 @@ public class UrlController {
 
     private final UrlService urlService;
 
-    @PostMapping("/url")
+    @PostMapping("/links")
     public ResponseEntity<UrlCodeResponseDto> urlToCode(@RequestBody UrlRequestDto urlRequest, @AuthenticationPrincipal Jwt jwt){
 
         UrlCodeResponseDto url = urlService.createShortLink( Long.valueOf( jwt.getSubject()), urlRequest.url() );
