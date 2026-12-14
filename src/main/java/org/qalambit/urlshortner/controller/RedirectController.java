@@ -18,7 +18,7 @@ public class RedirectController {
     @GetMapping("/{code:[A-Za-z0-9_-]{3,16}}")
     public ResponseEntity<Void> redirect(@PathVariable String code) {
         String target = urlService.resolve(code);
-        return ResponseEntity.status(HttpStatus.FOUND)      // 302
+        return ResponseEntity.status(HttpStatus.FOUND)
                 .location(URI.create(target))
                 .build();
     }

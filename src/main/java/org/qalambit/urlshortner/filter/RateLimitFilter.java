@@ -7,6 +7,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.qalambit.urlshortner.service.RateLimiter;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -60,6 +62,18 @@ public class RateLimitFilter extends OncePerRequestFilter {
             response.getWriter().write("{\"error\":\"Too many requests, slow down\"}");
             return;
         }
+
+//
+//
+//        ResponseCookie cookie = ResponseCookie.from("token", jwt)
+//                .httpOnly(true)
+//                .secure(true)
+//                .path("/")
+//                .maxAge(Duration.ofHours(1))
+//                .sameSite("Lax")
+//                .build();
+//
+//        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
 
         chain.doFilter(request, response);
     }

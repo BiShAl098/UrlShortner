@@ -19,7 +19,7 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping("/me")
-    @ResponseStatus(HttpStatus.FOUND)
+    @ResponseStatus(HttpStatus.OK)
     public UserResponse whoami(@AuthenticationPrincipal Jwt jwt){
         return userService.whoami(jwt);
     }

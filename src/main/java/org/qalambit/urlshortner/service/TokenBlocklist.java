@@ -1,6 +1,7 @@
 package org.qalambit.urlshortner.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -20,10 +21,14 @@ public class TokenBlocklist {
         if (ttl.isNegative() || ttl.isZero()) return;   // already expired, nothing to block
         redis.opsForValue().set("bl:"+jti , "1", ttl);
     }
-
-    public boolean isBlocked(String jti){
-        if(jti == null) return false;
-        return Boolean.TRUE.equals(redis.hasKey("bl:"+ jti));
+    
+    public boolean isBlocked(String jti) {
+        if (jti == null) return false;
+        try {
+            return Boolean.TRUE.equals(redis.hasKey("bl:" + jti));
+        } catch (DataAccessException e) {
+            return false;
+        }
     }
 
 }

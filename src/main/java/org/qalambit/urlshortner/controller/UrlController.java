@@ -1,5 +1,6 @@
 package org.qalambit.urlshortner.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.qalambit.urlshortner.dto.UrlCodeResponseDto;
 import org.qalambit.urlshortner.dto.UrlRequestDto;
@@ -23,11 +24,12 @@ public class UrlController {
     private final UrlService urlService;
 
     @PostMapping("/links")
-    public ResponseEntity<UrlCodeResponseDto> urlToCode(@RequestBody UrlRequestDto urlRequest, @AuthenticationPrincipal Jwt jwt){
+    public ResponseEntity<UrlCodeResponseDto> urlToCode(@Valid @RequestBody UrlRequestDto urlRequest, @AuthenticationPrincipal Jwt jwt){
 
         UrlCodeResponseDto url = urlService.createShortLink( Long.valueOf( jwt.getSubject()), urlRequest.url() );
         return ResponseEntity.status(HttpStatus.CREATED).body(url);
     }
+
     @PutMapping("/links/{code}/regenerate")
     public UrlCodeResponseDto regenerate(@PathVariable String code, @AuthenticationPrincipal Jwt jwt) {
         return urlService.regenerate(Long.valueOf(jwt.getSubject()), code);
@@ -39,7 +41,8 @@ public class UrlController {
         return ResponseEntity.status(HttpStatus.FOUND).body(url);
     }
 
-    @DeleteMapping("/link/{code}")
+    @DeleteMapping("/links/{code}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteCode(@AuthenticationPrincipal Jwt jwt, @PathVariable String code)
     {
          urlService.delete(Long.valueOf(jwt.getSubject()), code);
